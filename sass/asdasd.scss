@@ -1,0 +1,616 @@
+@import './colors';
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+
+.promotion-section {  // POPRAWKA: brakowało kropki przed nazwą klasy
+  padding: 6em 1.5em;
+  background: $white-t;
+
+  .slider-wrapper {
+    position: relative;
+    margin-top: 3em;
+
+    // MOBILE: ukryj strzałki na dotyk – na mobile są zbędne, jest swipe
+    .nav-arrow { display: none; }
+
+    // Pokaż strzałki tylko na desktop przy hoverze
+    @media (min-width: 768px) {
+      &:hover .nav-arrow { opacity: 1; }
+    }
+
+    .slider-main {
+      overflow: hidden;
+      background: $navy;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+      // DOSTĘPNOŚĆ: zaokrąglenie by zawartość nie wychodziła poza border-radius
+      border-radius: 8px;
+    }
+
+    .slides-container {
+      display: flex;
+      // WYDAJNOŚĆ: cubic-bezier zamiast ease-out – bardziej responsywne odczucie
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      // WYDAJNOŚĆ: informuje GPU o nadchodzących transformacjach
+      will-change: transform;
+      // POPRAWKA: lista bez domyślnych styli (zmieniono div→ul w HTML)
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .slide {
+      min-width: 100%;
+      display: flex;
+      flex-direction: column;
+
+      @media (min-width: 768px) {
+        flex-direction: row;
+        // POPRAWKA: min-height zapobiega "płaskim" slajdom gdy obraz jest wysoki
+        min-height: 380px;
+      }
+
+      .slide-content {
+        flex: 1;
+        padding: 2.5em 1.5em; // MOBILE: zmniejszono z 3em – więcej miejsca na treść
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.8em; // REFAKTORYZACJA: gap zamiast margin-bottom na każdym dziecku
+
+        @media (min-width: 992px)  { padding: 3em 2.5em; }
+        @media (min-width: 1200px) { padding: 5em 3em; }
+
+        .badge {
+          display: inline-block; // POPRAWKA: transform nie działa na inline
+          background: $white-t;
+          color: $navy;
+          font-weight: 700;
+          padding: 0.3em 1em;
+          transform: skewX(-15deg);
+          font-size: 1.1rem;
+          width: fit-content;
+          // POPRAWKA: usunięto margin-bottom – zastąpione przez gap na rodzicu
+
+          @media (min-width: 992px) { font-size: 1.2rem; }
+        }
+
+        // POPRAWKA: h4 → h3 (poprawna hierarchia po h2 sekcji)
+        h3 {
+          color: $white-t;
+          font-size: clamp(1.8rem, 4vw, 2.8rem); // MOBILE: fluid zamiast dwóch breakpointów
+          font-weight: 700;
+          margin: 0;
+          line-height: 1.2;
+
+          @media (min-width: 1200px) { font-size: 3.5rem; }
+        }
+
+        p {
+          color: $slate-400;
+          font-size: clamp(1.4rem, 2.5vw, 1.65rem); // fluid typography
+          line-height: 1.6;
+          margin: 0; // POPRAWKA: margin zastąpiony przez gap na rodzicu
+        }
+
+        .cta-button {
+          display: inline-block; // POPRAWKA: transform nie działa na inline (link <a>)
+          background: $gold;
+          color: $navy;
+          text-decoration: none;
+          font-size: 1.4rem;
+          font-weight: 700; // POPRAWKA: był zdublowany font-weight: bold
+          padding: 0.6em 1.2em;
+          width: fit-content;
+          transform: skewX(-15deg);
+          // WYDAJNOŚĆ: konkretne właściwości zamiast "all"
+          transition: background-color 0.3s ease, transform 0.3s ease;
+
+          // DOSTĘPNOŚĆ: min touch target 44px
+          min-height: 44px;
+          display: flex;
+          align-items: center;
+
+          &:hover       { background: $white-t; transform: skewX(0); }
+          &:focus-visible {
+            outline: 3px solid $white-t;
+            outline-offset: 3px;
+          }
+
+          @media (min-width: 992px) { font-size: 1.6rem; padding: 0.5em 1.5em; }
+        }
+      }
+
+      .slide-image {
+        flex: 1;
+        // MOBILE: stała wysokość obrazka na małych ekranach
+        height: 220px;
+        overflow: hidden; // POPRAWKA: bez tego img z object-fit wychodzi poza kontener
+
+        @media (min-width: 768px) { height: auto; }
+
+        img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block; // POPRAWKA: usuwa odstęp inline pod obrazkiem
+          // WYDAJNOŚĆ: nie animuj obrazka transformacją (kosztowne)
+        }
+      }
+    }
+
+    // ── Strzałki nawigacji (tylko desktop) ──
+    .nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 4rem;
+      height: 4rem;
+      border-radius: 50%;
+      background: $bcg;
+      border: none;
+      color: $white-t;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.3s ease, background-color 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      // DOSTĘPNOŚĆ: min touch target
+      min-width: 44px;
+      min-height: 44px;
+
+      @media (min-width: 768px) { display: flex; } // przywróć na desktop
+
+      svg { width: 2.4rem; height: 2.4rem; } // POPRAWKA: 3rem było większe niż kontener 4rem
+
+      &:hover        { background: rgba(255, 255, 255, 0.2); }
+      &:focus-visible {
+        outline: 3px solid $gold;
+        outline-offset: 3px;
+        opacity: 1; // DOSTĘPNOŚĆ: widoczny przy fokusie klawiatury
+      }
+
+      &.prev { left: -1.5rem; }  // POPRAWKA: -1rem wychodziło poza wrapper
+      &.next { right: -1.5rem; }
+    }
+
+    // ── Kropki ──
+    .dots-container {
+      display: flex;
+      justify-content: center;
+      align-items: center; // POPRAWKA: wyrównanie pionowe gdy active dot jest wyższy
+      gap: 0.75rem;
+      margin-top: 1.5em;
+
+      .dot {
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        background: $slate-400;
+        border: none;
+        cursor: pointer;
+        // WYDAJNOŚĆ: konkretne właściwości zamiast "all"
+        transition: background-color 0.3s ease,
+                    width           0.3s ease,
+                    border-radius   0.3s ease;
+        // DOSTĘPNOŚĆ: min touch target
+        min-width: 44px;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        // POPRAWKA: wizualny dot jako pseudo-element, cały button to obszar klikalny
+        &::after {
+          content: '';
+          display: block;
+          width: 1rem;
+          height: 1rem;
+          border-radius: 50%;
+          background: currentColor;
+          transition: inherit;
+        }
+
+        &:focus-visible {
+          outline: 3px solid $gold;
+          outline-offset: 3px;
+          border-radius: 4px;
+        }
+
+        &.active {
+          color: $gold;
+          &::after {
+            width: 2rem;
+            border-radius: 1rem;
+          }
+        }
+
+        @media (min-width: 992px) {
+          &::after       { width: 1.1rem; height: 1.1rem; }
+          &.active::after { width: 2.5rem; }
+        }
+      }
+    }
+  }
+}
+
+
+
+
+
+
+.offer-section {
+  padding: 4em 1.5em;
+  background-color: #f8f9fa;
+
+  .offer-header {
+    text-align: center;
+    margin-bottom: 2.5em;
+
+    .offer-decoration {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: $bcg;
+      font-weight: 700;
+      margin-bottom: 0.5em;
+
+      .offer-decoration-text {
+        margin-left: 0.5em;
+        font-size: 1.2rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+
+      hr {
+        flex-shrink: 0;
+        width: 40px;
+        height: 2px;
+        background-color: $accent;
+        border: none;
+      }
+    }
+
+    .offer-title {
+      font-size: clamp(2rem, 5vw, 3rem);
+      color: $bcg;
+      font-weight: 800;
+      text-transform: uppercase;
+      line-height: 1.2;
+      margin-bottom: 0.4em;
+    }
+
+    .offer-subtitle {
+      color: $text;
+      font-size: clamp(1.4rem, 2.5vw, 1.6rem);
+      max-width: 55ch;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+  }
+
+  .offer-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5em;
+
+    .offer-card {
+      background-color: $white-t;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
+      display: flex;
+      flex-direction: column;
+      border-radius: 4px;
+      overflow: hidden;
+      // WYDAJNOŚĆ: tylko właściwości które się zmieniają
+      transition: box-shadow 0.3s ease, transform 0.3s ease;
+
+      &:hover {
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.13);
+        transform: translateY(-3px);
+
+        .offer-image {
+          transform: scale(1.06);
+        }
+      }
+
+      .offer-card-header {
+        text-align: center;
+        overflow: hidden;
+
+        .offer-image-wrapper {
+          width: 100%;
+          height: 220px;
+          overflow: hidden;
+
+          @media (min-width: 480px) { height: 260px; }
+
+          .offer-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            // WYDAJNOŚĆ: tylko transform, nie "all"
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+          }
+        }
+
+        .offer-card-title {
+          font-size: clamp(1.8rem, 4vw, 2.2rem);
+          color: $bcg;
+          font-weight: 800;
+          text-transform: uppercase;
+          padding: 1.2em 1.5em 0;
+          line-height: 1.2;
+        }
+      }
+
+      .offer-card-body {
+        padding: 1.2em 1.8em;
+        flex: 1;
+
+        .offer-services-list {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 0.9em;
+
+          .offer-service-item {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: $text;
+
+            i {
+              color: $accent;
+              font-size: 1.6rem;
+              margin-right: 0.6em;
+              flex-shrink: 0;
+            }
+          }
+        }
+      }
+
+      .offer-card-footer {
+        padding: 1.5em 1.8em 2em;
+        text-align: center;
+
+        .offer-btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          min-height: 44px;
+          padding: 0.75em 2.2em;
+          background-color: $bcg;
+          color: $white-t;
+          text-decoration: none;
+          font-weight: 700;
+          text-transform: uppercase;
+          font-size: 1.4rem;
+          letter-spacing: 0.8px;
+          border-radius: 2px;
+          // WYDAJNOŚĆ: konkretne właściwości
+          transition: background-color 0.3s ease, transform 0.2s ease;
+
+          &:hover {
+            background-color: darken($bcg, 8%);
+            transform: translateY(-1px);
+          }
+
+          &:focus-visible {
+            outline: 3px solid $accent;
+            outline-offset: 3px;
+          }
+        }
+
+        .offer-btn-featured {
+          background-color: $accent;
+          color: $bcg;
+
+          &:hover { background-color: $gold; }
+        }
+      }
+
+      &.offer-card-featured {
+        border-top: 3px solid $accent;
+      }
+    }
+  }
+}
+
+
+
+
+
+
+$red: #dc2626;
+$gold: #facc15;
+$slate-100: #f1f5f9;
+$slate-300: #cbd5e1;
+$slate-500: #64748b;
+$slate-600: #475569;
+$slate-700: #334155;
+#premio {
+  padding: 6em 0;
+  background: $white-t;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5em;
+}
+
+
+/* GRID */
+
+.grid-main {
+ 
+}
+
+
+/* LEFT */
+
+.left {
+}
+
+
+/* LABEL */
+
+.partner-label {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.label-box {
+  background: $gold;
+  color: $bcg;
+  padding: 0.5rem 1.5rem;
+  font-weight: bold;
+  transform: skewX(-15deg);
+
+  span {
+    display: inline-block;
+    transform: skewX(15deg);
+  }
+}
+
+.line {
+  height: 1px;
+  background: $gold;
+  flex: 1;
+}
+
+
+/* TITLE */
+
+.premio-title {
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: $navy;
+  text-transform: uppercase;
+  margin-bottom: 1em;
+  span {
+    color: $gold;
+  }
+}
+
+
+/* TEXT */
+
+.subtitle {
+  font-size: 1.4rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: $text;
+  margin-bottom: 1.5rem;
+}
+
+.description {
+  color: $slate-600;
+  
+  margin-bottom: 3rem;
+}
+
+
+/* WIDGETS */
+
+.widgets {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.widget {
+  border: 2px solid $bcg;
+  padding: 1.5rem;
+  transition: all 0.3s ease;
+  cursor: pointer;
+
+  &:hover {
+    background: $navy;
+
+    h4 {
+      color: white;
+    }
+
+    p {
+      color: #cbd5e1;
+    }
+
+    i {
+      color: $gold;
+    }
+  }
+
+
+}
+
+.widget-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+
+  i {
+    font-size: 1.8rem;
+    color: $gold;
+    transition: 0.3s;
+  }
+
+  h4 {
+    font-weight: 700;
+    color: $navy;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition: 0.3s;
+  }
+}
+
+.widget p {
+  font-size: 1.3rem;
+  color: $slate-500;
+  transition: 0.3s;
+}
+
+
+/* RIGHT */
+
+.right {
+  margin-top: 2.5em;
+}
+
+
+/* FRAME */
+
+
+.image-box {
+  position: relative;
+  z-index: 2;
+  width: 300px;
+  max-width: 450px;
+  margin: 0em auto;
+}
+
+.image-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+  transition: 0.5s;
+}
+
+.image-box:hover img {
+  filter: grayscale(0);
+}

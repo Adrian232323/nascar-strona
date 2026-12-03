@@ -1,0 +1,219 @@
+// =================================================================
+// DODATEK: Popup promocyjny + zmiany w headerze (3 kroki procesu)
+// Doimportuj ten plik w main.scss, np. zaraz po @import './colors':
+//   @import './colors';
+//   @import './promo-header';
+// Korzysta z tych samych zmiennych co reszta projektu ($bcg, $gold,
+// $accent, $navy, $white-t, $slate-200/300/400/500, $text, $accent-red)
+// =================================================================
+
+
+// ── Popup promocyjny (rabat na pierwszą wizytę) ─────────────────
+.promo-popup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5em;
+  background: rgba(4, 23, 48, 0);
+  backdrop-filter: blur(0px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .35s ease, background-color .35s ease,
+              backdrop-filter .35s ease, visibility 0s linear .35s;
+
+  &.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    background: rgba(4, 23, 48, 0.65);
+    backdrop-filter: blur(4px);
+    transition: opacity .35s ease, background-color .35s ease,
+                backdrop-filter .35s ease, visibility 0s linear 0s;
+
+    .promo-popup {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+  }
+
+  &.is-closing {
+    .promo-popup {
+      transform: translateY(16px) scale(0.92);
+      opacity: 0;
+    }
+  }
+}
+
+.promo-popup {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: $white-t;
+  padding: 2.6em 1.8em 2em;
+  box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.35);
+  transform: translateY(24px) scale(0.9);
+  opacity: 0;
+  transition: transform .4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity .35s ease;
+  text-align: center;
+padding: 0;
+  overflow-x: hidden;
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 6px;
+    background: linear-gradient(90deg, $gold, $accent);
+     z-index: 2;
+  }
+
+  .promo-popup-close {
+    position: absolute;
+    top: 0.8em;
+    right: 0.5em;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: $slate-200;
+    color: $bcg;
+    font-size: 1.4rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .25s ease;
+ z-index: 3;
+    background: $white-t;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    &:hover {
+      background: $accent-red;
+      color: $white-t;
+      transform: rotate(90deg);
+    }
+  }
+  .promo-popup-media {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: $slate-200; // placeholder, gdy zdjęcie się jeszcze ładuje
+    overflow: hidden;
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+.promo-popup-body {
+    padding: 1.8em 1.8em 2em;
+  }
+  .promo-popup-badge {
+    display: inline-block;
+    background: $bcg;
+    color: $gold;
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 0.4em 1.1em;
+    transform: skewX(-10deg);
+    margin-bottom: 1em;
+  }
+
+  .promo-popup-title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 2.5rem;
+    color: $bcg;
+    line-height: 1.2;
+    margin-bottom: 0.5em;
+  }
+
+  .promo-popup-text {
+    color: $text;
+    font-size: 1.6rem;
+    line-height: 1.6;
+
+    strong {
+      color: $bcg;
+    }
+  }
+
+  .promo-popup-note {
+    color: $slate-500;
+    font-size: 1.2rem;
+    margin-top: 0.6em;
+  }
+
+  .promo-popup-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8em;
+    margin-top: 1.6em;
+  }
+
+  .promo-popup-btn {
+    display: block;
+    padding: 0.9em 1.2em;
+    font-weight: 800;
+    font-size: 1.4rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transform: skewX(-10deg);
+    transition: all .3s ease;
+
+    span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4em;
+      transform: skewX(10deg);
+    }
+  }
+
+  .promo-popup-btn-primary {
+    background: $gold;
+    color: $navy;
+    box-shadow: 0 10px 25px -8px rgba(0, 0, 0, 0.4);
+
+    &:hover {
+      background: $accent;
+    }
+  }
+
+  .promo-popup-btn-secondary {
+    background: transparent;
+    color: $bcg;
+    border: 2px solid $slate-300;
+
+    &:hover {
+      border-color: $bcg;
+      background: $slate-200;
+    }
+  }
+
+  @media (min-width: 480px) {
+    // ZMIANA: zamiast padding na .promo-popup
+    .promo-popup-body {
+      padding: 2em 2.5em 2.5em;
+    }
+
+   
+
+    .promo-popup-btn {
+      flex: 1;
+    }
+  }
+}
